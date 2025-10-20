@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday — Divya Moti</title>
+  <style>
+    :root{
+      --bg: #fff0f6;
+      --card-radius: 18px;
+      --shadow: 0 10px 30px rgba(10,10,20,0.12);
+      --glass: rgba(255,255,255,0.35);
+      --accent: #ff6b6b;
+      --muted: #555;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: "Poppins", "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg,#ffe6f0 0%, #fff0f6 60%);
+      overflow:hidden;
+      color:#111;
+    }
+
+    .frame {
+      width:100vw;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      position:relative;
+    }
+
+    .viewport {
+      width:100%;
+      max-width:980px;
+      height:78vh;
+      background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,255,255,0.7));
+      border-radius:var(--card-radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .slides {
+      display:flex;
+      height:100%;
+      width:400%;
+      transition: transform 500ms cubic-bezier(.22,.9,.3,1);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+
+    .slide {
+      width:100%;
+      height:100%;
+      flex:0 0 100%;
+      padding:36px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .slide .card {
+      width:88%;
+      max-width:760px;
+      border-radius:14px;
+      padding:30px;
+      box-shadow: 0 8px 18px rgba(10,10,20,0.08);
+      display:flex;
+      gap:20px;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+      border: 1px solid rgba(255,255,255,0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    .media {
+      width:200px;
+      height:200px;
+      border-radius:50%;
+      overflow:hidden;
+      flex-shrink:0;
+      border:6px solid #fff;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .media img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .slide h1{font-size: clamp(1.6rem, 2.5vw, 2.6rem); margin-bottom:8px; letter-spacing:0.6px}
+    .slide p{font-size: clamp(1rem,1.6vw,1.15rem); color:var(--muted)}
+
+    .page1{ background: linear-gradient(135deg,#ff9b9b,#ff6b6b); color:#990808 }
+    .page2{ background: linear-gradient(135deg,#9ff7eb,#4ecdc4); color:rgb(10, 97, 93); }
+    .page3{ background: linear-gradient(135deg,#fff5a8,#ffe66d); color:#94a607; }
+    .page4{ background: linear-gradient(135deg,#2a8b9a,#1a535c); color:#075785; }
+
+    /* Controls Repositioned */
+    .controls {
+      position:absolute;
+      bottom:18px;
+      left:0;
+      right:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      pointer-events:none;
+    }
+
+    .nav-left, .nav-right {
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      pointer-events:auto;
+    }
+    .nav-left { left:20px; }
+    .nav-right { right:20px; }
+
+    .btn {
+      background:#fff;
+      border:none;
+      padding:10px 16px;
+      border-radius:12px;
+      font-weight:600;
+      box-shadow:0 6px 14px rgba(10,10,20,0.12);
+      cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn:disabled{opacity:.48;cursor:not-allowed}
+
+    .dots {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      pointer-events:auto;
+      position:absolute;
+      bottom:18px;
+      left:50%;
+      transform:translateX(-50%);
+    }
+
+    .dot {
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.6);
+      box-shadow:0 2px 6px rgba(0,0,0,0.12) inset;
+      transition: transform .18s, background .18s;
+      cursor:pointer;
+    }
+    .dot.active{ transform:scale(1.25); background:#111 }
+
+    .top-label {
+      position:absolute;
+      left:26px;
+      top:18px;
+      color:rgba(0,0,0,0.45);
+      font-weight:600;
+      font-size:0.95rem;
+    }
+
+    .particle-layer{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    /* Mobile responsive tweaks */
+    @media (max-width:720px){
+      .media{width:130px;height:130px}
+      .card{padding:18px; flex-direction:column;}
+      .viewport{height:80vh}
+      .btn{padding:8px 12px; font-size:0.9rem;}
+      .nav-left { left:10px; }
+      .nav-right { right:10px; }
+      .dots { bottom:10px; gap:8px; }
+    }
+
+    .slide h1 { animation: pop 1400ms ease-in-out infinite alternate; }
+    @keyframes pop{ from{transform:scale(1)} to{transform:scale(1.04)} }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="viewport" role="region" aria-label="Birthday slides for Divya">
+      <div class="slides" id="slides">
+        <!-- Slide 1 -->
+        <section class="slide page1" aria-hidden="false" data-index="0">
+          <div class="card">
+            <div class="media"><img src="https://i.pinimg.com/564x/e2/38/15/e238154f654fa20d55e7edc602265063.jpg" alt="Birthday cake"></div>
+            <div>
+              <h1>🎉 Happy Birthday, Divya Moti!</h1>
+              <p>Warm wishes from <strong>Shakti</strong> 💖 — may your day be as sweet as this cake.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 2 -->
+        <section class="slide page2" data-index="1">
+          <div class="card">
+            <div class="media"><img src="https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?q=80&w=800&auto=format&fit=crop" alt="Balloons"></div>
+            <div>
+              <h1>🎈 Celebrate & Smile 🎈</h1>
+              <p>May your special day be filled with laughter, warm hugs and bright moments!</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 3 -->
+        <section class="slide page3" data-index="2">
+          <div class="card">
+            <div class="media"><img src="https://png.pngtree.com/png-clipart/20250102/original/pngtree-gift-boxes-with-bows-and-ribbons-christmas-gifts-birthday-png-image_19717827.png" alt="Gift"></div>
+            <div>
+              <h1>🎁 Gifts & Surprises 🎁</h1>
+              <p>Take time to enjoy each surprise and cherish the memories you make today.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4 -->
+        <section class="slide page4" data-index="3">
+          <div class="card">
+            <div class="media"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop" alt="Fireworks"></div>
+            <div>
+              <h1>✨ Cheers to You! ✨</h1>
+              <p>Wishing you endless joy, success, and unforgettable memories this year.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="particle-layer" id="particleLayer"></div>
+
+      <!-- Left/Right buttons -->
+       <div class="button-section"></div>
+      <div class="nav-left">
+        <button class="btn" id="prevBtn">⬅ Prev</button>
+      </div>
+      <div class="nav-right">
+        <button class="btn" id="nextBtn">Next ➡</button>
+      </div>  
+  
+
+      
+
+      <!-- Dots center -->
+      <div class="dots" id="dots">
+        <button class="dot active" data-index="0"></button>
+        <button class="dot" data-index="1"></button>
+        <button class="dot" data-index="2"></button>
+        <button class="dot" data-index="3"></button>
+      </div>
+    </div>
+  </div>
+    <div class="top-label">Swipe slides — Tap anywhere to play music 🎵</div>
+    <audio id="music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" preload="auto"></audio>
+  </div>
+
+  <script>
+    (function(){
+      const slidesEl=document.getElementById('slides');
+      const slideEls=[...slidesEl.querySelectorAll('.slide')];
+      const dots=[...document.querySelectorAll('.dot')];
+      const prevBtn=document.getElementById('prevBtn');
+      const nextBtn=document.getElementById('nextBtn');
+      const particleLayer=document.getElementById('particleLayer');
+      const music=document.getElementById('music');
+      let current=0; const total=slideEls.length;
+
+      function updateUI(){
+        slidesEl.style.transform=`translateX(-${current*100}%)`;
+        slideEls.forEach((s,i)=>s.setAttribute('aria-hidden',i!==current));
+        dots.forEach((d,i)=>{d.classList.toggle('active',i===current);});
+        prevBtn.disabled=current===0;
+        nextBtn.disabled=current===total-1;
+        if(current===total-1) explodeFireworks();
+      }
+      updateUI();
+
+      prevBtn.onclick=()=>{if(current>0){current--;updateUI();}};
+      nextBtn.onclick=()=>{if(current<total-1){current++;updateUI();}};
+      dots.forEach(d=>d.onclick=e=>{current=+e.target.dataset.index;updateUI();});
+      window.addEventListener('keydown',e=>{
+        if(e.key==='ArrowLeft'&&current>0){current--;updateUI();}
+        if(e.key==='ArrowRight'&&current<total-1){current++;updateUI();}
+      });
+
+      // Swipe
+      let startX=0,dragging=false;
+      slidesEl.addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX;slidesEl.style.transition='none';});
+      slidesEl.addEventListener('pointermove',e=>{
+        if(!dragging)return;
+        const dx=e.clientX-startX;
+        const percent=(dx/window.innerWidth)*100;
+        slidesEl.style.transform=`translateX(-${current*100 - percent}%)`;
+      });
+      slidesEl.addEventListener('pointerup',e=>{
+        dragging=false;slidesEl.style.transition='transform 500ms cubic-bezier(.22,.9,.3,1)';
+        const dx=e.clientX-startX;
+        if(dx<-50&&current<total-1)current++;
+        if(dx>50&&current>0)current--;
+        updateUI();
+      });
+
+      document.body.addEventListener('click',ev=>{
+        if(ev.target.closest('.btn')||ev.target.closest('.dot'))return;
+        music.paused?music.play().catch(()=>{}):music.pause();
+      });
+
+      // Confetti
+      function spawnConfetti(){
+        const c=document.createElement('div');
+        c.style.position='absolute';
+        c.style.left=Math.random()*100+'vw';
+        c.style.top='-2vh';
+        const size=6+Math.random()*12;
+        c.style.width=size+'px';
+        c.style.height=size+'px';
+        c.style.borderRadius=Math.random()>0.5?'2px':'50%';
+        c.style.background=`hsl(${Math.floor(Math.random()*360)} 80% 60%)`;
+        c.style.opacity=String(0.9-Math.random()*0.5);
+        particleLayer.appendChild(c);
+        const duration=3500+Math.random()*2500, drift=(Math.random()-0.5)*40;
+        const start=performance.now();
+        requestAnimationFrame(function anim(t){
+          const p=Math.min(1,(t-start)/duration);
+          c.style.top=p*110+'vh';c.style.left=`calc(${c.style.left}+${drift*p}vw)`;
+          c.style.opacity=String(1-p*0.95);
+          if(p<1)requestAnimationFrame(anim);else c.remove();
+        });
+      }
+      setInterval(spawnConfetti,180);
+
+      function explodeFireworks(){
+        for(let i=0;i<6;i++)setTimeout(()=>singleFireworkBurst(),i*170);
+      }
+      function singleFireworkBurst(){
+        const centerX=20+Math.random()*60, centerY=20+Math.random()*40;
+        const colors=Array.from({length:10},()=>`hsl(${Math.floor(Math.random()*360)} 90% 60%)`);
+        const count=16+Math.floor(Math.random()*20);
+        for(let i=0;i<count;i++){
+          const dot=document.createElement('div');
+          dot.style.position='absolute';dot.style.width='8px';dot.style.height='8px';
+          dot.style.borderRadius='50%';dot.style.background=colors[i%colors.length];
+          dot.style.left=centerX+'vw';dot.style.top=centerY+'vh';
+          particleLayer.appendChild(dot);
+          const angle=(i/count)*Math.PI*2+(Math.random()-0.5)*0.4;
+          const speed=8+Math.random()*18;
+          const dx=Math.cos(angle)*speed, dy=Math.sin(angle)*speed;
+          const duration=700+Math.random()*600, start=performance.now();
+          (function anim(){
+            const t=Math.min(1,(performance.now()-start)/duration);
+            const ease=1-Math.pow(1-t,3);
+            dot.style.left=(centerX+dx*ease)+'vw';
+            dot.style.top=(centerY+dy*ease)+'vh';
+            dot.style.opacity=String(1-ease);
+            if(t<1)requestAnimationFrame(anim);else dot.remove();
+          })();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
